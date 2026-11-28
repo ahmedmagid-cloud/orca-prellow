@@ -10,6 +10,7 @@ import { getQuickCommandsPaneSearchEntries } from '@/components/settings/quick-c
 import { getShareSkillsSettingsSearchEntries } from '@/components/settings/skills/sharing/share-skills-settings-search'
 import { getTasksPaneSearchEntries } from '@/components/settings/tasks/tasks-search'
 import { translate } from '@/i18n/i18n'
+import { showDesktopOnlyFeature } from '@/web/prellow-capabilities'
 import type { Translate } from '@/i18n/use-translate'
 import type { SettingsNavSection } from '@/components/settings/navigation/settings-navigation-types'
 import {
@@ -72,7 +73,7 @@ export function buildWorkflowSettingsSections(
       badge: t('auto.hooks.useSettingsNavigationMetadata.40d80bad8a', 'Beta')
     },
     // Bots run on this computer, so their links are managed here, beside skill links.
-    ...(botsEnabled && !isWebClient
+    ...(botsEnabled && showDesktopOnlyFeature(isWebClient, 'bots')
       ? [
           {
             id: 'shared-links',
