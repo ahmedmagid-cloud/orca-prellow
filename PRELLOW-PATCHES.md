@@ -26,3 +26,4 @@ until its id is in `PRELLOW_WEB_FEATURES`, which happens in the PR that makes it
 | `src/renderer/src/components/settings/page/settings-setup-workflow-section-renderers.tsx` | Orca account, mobile and workspace cleanup pages |
 | `src/renderer/src/components/settings/page/use-settings-page-effects.ts` | Voice model list loads when voice is shown |
 | `src/renderer/src/components/settings/page/use-settings-store-model.ts` | Adds showDesktopFeature(id) and showVoice to the settings model |
+| `src/renderer/src/web/preload-api/app/web-notifications-api.ts` | Notifications use the browser's Notification API (asks permission, skips when the tab is focused) instead of always answering "not supported" |
