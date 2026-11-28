@@ -14,6 +14,7 @@ export type PrellowWebFeature =
   | 'ssh'
   | 'plugins'
   | 'advanced'
+  | 'bots'
 
 export const PRELLOW_WEB_FEATURES: ReadonlySet<PrellowWebFeature> = new Set<PrellowWebFeature>([
   'notifications',
@@ -23,7 +24,8 @@ export const PRELLOW_WEB_FEATURES: ReadonlySet<PrellowWebFeature> = new Set<Prel
   'mobile',
   'ssh',
   'plugins',
-  'advanced'
+  'advanced',
+  'bots'
 ])
 
 export function prellowWebFeature(id: string): boolean {

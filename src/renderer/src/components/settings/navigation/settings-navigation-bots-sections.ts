@@ -7,6 +7,7 @@ import {
   BOTS_SETTINGS_SECTION_ID,
   botSettingsSectionId
 } from '@/components/settings/bots/bot-settings-section-ids'
+import { showDesktopOnlyFeature } from '@/web/prellow-capabilities'
 import type { SettingsNavigationBuildOptions } from './settings-navigation-build-options'
 
 // Bots live on this computer; a web client has none of its own.
@@ -16,7 +17,7 @@ export function buildBotsPageSettingsSections({
   isWebClient
 }: SettingsNavigationBuildOptions): SettingsNavSection[] {
   // Shown with bots off too: it holds the switch that turns them back on.
-  if (isWebClient) {
+  if (!showDesktopOnlyFeature(isWebClient, 'bots')) {
     return []
   }
   return [
@@ -45,7 +46,7 @@ export function buildBotSettingsSections({
   botsEnabled,
   bots
 }: SettingsNavigationBuildOptions): SettingsNavSection[] {
-  if (isWebClient || !botsEnabled) {
+  if (!showDesktopOnlyFeature(isWebClient, 'bots') || !botsEnabled) {
     return []
   }
   return bots.map((bot) => ({
