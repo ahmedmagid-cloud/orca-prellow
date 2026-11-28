@@ -15,7 +15,7 @@ export type PrellowWebFeature =
   | 'plugins'
   | 'advanced'
 
-export const PRELLOW_WEB_FEATURES: ReadonlySet<PrellowWebFeature> = new Set<PrellowWebFeature>([])
+export const PRELLOW_WEB_FEATURES: ReadonlySet<PrellowWebFeature> = new Set<PrellowWebFeature>(['notifications'])
 
 export function prellowWebFeature(id: string): boolean {
   return (PRELLOW_WEB_FEATURES as ReadonlySet<string>).has(id)
