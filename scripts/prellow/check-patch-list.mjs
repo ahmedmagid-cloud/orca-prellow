@@ -5,7 +5,7 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 
-const OWNED_PREFIXES = ['src/prellow/', 'scripts/prellow/', 'docs/prellow/', 'PRELLOW-']
+const OWNED_PREFIXES = ['src/prellow/', 'src/renderer/src/web/prellow-', 'scripts/prellow/', 'docs/prellow/', 'PRELLOW-']
 const MAX_CHANGED_ORCA_FILES = 25
 
 const args = process.argv.slice(2)

@@ -2,7 +2,7 @@
 
 This fork is Orca plus the changes below. Everything HQ owns (door, pairing, guard, updater) stays in prellow-hq; this list is only Orca files.
 `node scripts/prellow/check-patch-list.mjs` fails when a changed Orca file is missing here, when a listed file is unchanged, or when more than
-25 existing Orca files are changed. Files under `src/prellow/`, `scripts/prellow/`, `docs/prellow/` and `PRELLOW-*` are the fork's own and need no row.
+25 existing Orca files are changed. Files under `src/prellow/`, `src/renderer/src/web/prellow-*`, `scripts/prellow/`, `docs/prellow/` and `PRELLOW-*` are the fork's own and need no row.
 
 Base: the upstream release commit in `PRELLOW-BASE` (v1.4.281). When an upstream release is merged, the merge PR updates `PRELLOW-BASE`.
 
