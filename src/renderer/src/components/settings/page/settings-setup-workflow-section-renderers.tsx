@@ -25,7 +25,7 @@ export function renderOrcaAccountSettingsSection(
 ): React.JSX.Element | null {
   const { model, navigation, view } = context
   const serverName = getSettingsHostServerName(model, t)
-  return model.showDesktopOnlySettings ? (
+  return model.showDesktopFeature('orca-account') ? (
     <SettingsSection
       id="orca-account"
       title={t('auto.components.settings.orcaAccount.title', 'Orca Account')}
@@ -151,7 +151,7 @@ export function renderMobileSettingsSection(
   t: Translate = translate
 ): React.JSX.Element | null {
   const { model, navigation, view } = context
-  return model.showDesktopOnlySettings ? (
+  return model.showDesktopFeature('mobile') ? (
     <SettingsSection
       id="mobile"
       title={t('auto.components.settings.Settings.c40dadaac8', 'Mobile')}
@@ -284,7 +284,7 @@ export function renderWorkspaceCleanupSettingsSection(
 ): React.JSX.Element | null {
   const { model, navigation, view } = context
   // A paired browser's settings are its own; the cleanup rules live on the host it pairs with.
-  return model.showDesktopOnlySettings ? (
+  return model.showDesktopFeature('workspace-cleanup') ? (
     <SettingsSection
       id="workspace-cleanup"
       title={t('components.settings.workspaceCleanup.title', 'Workspace Cleanup')}

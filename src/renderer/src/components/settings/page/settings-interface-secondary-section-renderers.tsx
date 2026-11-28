@@ -110,7 +110,7 @@ export function renderNotificationsSettingsSection(
 ): React.JSX.Element | null {
   const { model, navigation, view } = context
   const serverName = getSettingsHostServerName(model, t)
-  return model.showDesktopOnlySettings ? (
+  return model.showDesktopFeature('notifications') ? (
     <SettingsSection
       id="notifications"
       title={t('auto.components.settings.Settings.9907545fa3', 'Notifications')}

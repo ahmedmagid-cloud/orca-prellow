@@ -53,7 +53,7 @@ export function renderSshSettingsSection(
 ): React.JSX.Element | null {
   const { model, navigation, view } = context
   const mounted = view.isSectionMounted('ssh')
-  return model.showDesktopOnlySettings ? (
+  return model.showDesktopFeature('ssh') ? (
     <SshHostsHeaderSlotProvider>
       <SettingsSection
         id="ssh"

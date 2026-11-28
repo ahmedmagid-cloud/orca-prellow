@@ -11,6 +11,7 @@ import { getPrivacyPaneSearchEntries } from '@/components/settings/privacy/priva
 import { getRepositoryPaneSearchEntries } from '@/components/settings/repository/repository-search'
 import { buildSettingsProjectList } from '@/components/settings/navigation/settings-project-list'
 import { getSshPaneSearchEntries } from '@/components/settings/ssh/ssh-search'
+import { showDesktopOnlyFeature } from '@/web/prellow-capabilities'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import type { SettingsNavSection } from '@/components/settings/navigation/settings-navigation-types'
@@ -36,7 +37,7 @@ export function buildRemoteSettingsSections(
 ): SettingsNavSection[] {
   const showDesktopOnlySettings = !isWebClient
   return [
-    ...(showDesktopOnlySettings
+    ...(showDesktopOnlyFeature(isWebClient, 'ssh')
       ? [
           {
             id: 'ssh',
@@ -90,7 +91,7 @@ export function buildRemoteSettingsSections(
       searchEntries: getPrivacyPaneSearchEntries(),
       group: 'security'
     },
-    ...(showDesktopOnlySettings
+    ...(showDesktopOnlyFeature(isWebClient, 'advanced')
       ? [
           {
             id: 'advanced',
@@ -134,7 +135,7 @@ export function buildRemoteSettingsSections(
       searchEntries: getExperimentalPaneSearchEntries(optInOnlyExperiments),
       group: 'experimental'
     },
-    ...(showDesktopOnlySettings
+    ...(showDesktopOnlyFeature(isWebClient, 'plugins')
       ? [
           {
             id: 'plugins',

@@ -18,7 +18,7 @@ export function renderAdvancedSettingsSection(
   t: Translate = translate
 ): React.JSX.Element | null {
   const { model, navigation, view } = context
-  return model.showDesktopOnlySettings ? (
+  return model.showDesktopFeature('advanced') ? (
     <SettingsSection
       id="advanced"
       title={t('auto.components.settings.Settings.1c87f8d024', 'Advanced')}
@@ -96,7 +96,7 @@ export function renderPluginsSettingsSection(
   context: SettingsRenderContext
 ): React.JSX.Element | null {
   const { model, view } = context
-  return model.showDesktopOnlySettings ? (
+  return model.showDesktopFeature('plugins') ? (
     <PluginsSettingsSection
       mounted={view.isSectionMounted('plugins')}
       settings={model.settings}

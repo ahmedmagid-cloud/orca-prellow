@@ -193,8 +193,9 @@ export function renderDesktopCapabilitySettingsSections(
 ): React.JSX.Element | null {
   const { model, navigation, view } = context
   const serverName = getSettingsHostServerName(model, t)
-  return model.showDesktopOnlySettings ? (
+  return model.showDesktopOnlySettings || model.showDesktopFeature('voice') ? (
     <>
+      {model.showDesktopOnlySettings ? (
       <SettingsSection
         id="computer-use"
         title={t('auto.components.settings.Settings.3f3e11cb5d', 'Computer use')}
@@ -206,6 +207,7 @@ export function renderDesktopCapabilitySettingsSections(
       >
         {view.isSectionMounted('computer-use') ? <ComputerUsePane /> : null}
       </SettingsSection>
+      ) : null}
 
       <SettingsSection
         id="voice"

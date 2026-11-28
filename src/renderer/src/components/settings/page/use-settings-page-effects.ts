@@ -56,7 +56,7 @@ export function useSettingsPageEffects(
     settings,
     settingsNavigationTarget,
     settingsProjectList,
-    showDesktopOnlySettings
+    showVoice
   } = model
   const {
     closeSettingsPageWithPromptGuard,
@@ -90,7 +90,7 @@ export function useSettingsPageEffects(
   }, [fetchKeybindings, fetchSettings])
 
   useEffect(() => {
-    if (!showDesktopOnlySettings) {
+    if (!showVoice) {
       setVoiceModelStatesLoading(false)
       return
     }
@@ -105,7 +105,7 @@ export function useSettingsPageEffects(
     return () => {
       canceled = true
     }
-  }, [refreshModelStates, setVoiceModelStatesLoading, showDesktopOnlySettings])
+  }, [refreshModelStates, setVoiceModelStatesLoading, showVoice])
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent): void => {

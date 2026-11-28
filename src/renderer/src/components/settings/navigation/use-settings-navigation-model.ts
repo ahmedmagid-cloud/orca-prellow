@@ -99,6 +99,8 @@ export function useSettingsNavigationModel(
           plan: applicableSkillPlan
         })
       )
+    }
+    if (model.showVoice) {
       if (model.settings) {
         next.set(
           'voice',
@@ -121,6 +123,7 @@ export function useSettingsNavigationModel(
     model.modelStates,
     model.settings,
     model.showDesktopOnlySettings,
+    model.showVoice,
     model.skillFreshnessApplies,
     model.skillPlan,
     model.voiceModelStatesLoading,
