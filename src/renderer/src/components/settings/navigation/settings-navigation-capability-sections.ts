@@ -12,6 +12,7 @@ import { OrcaLogoSettingsIcon } from '@/components/settings/page/orca-logo-setti
 import { getOrchestrationPaneSearchEntries } from '@/components/settings/orchestration/orchestration-search'
 import { getVoicePaneSearchEntries } from '@/components/settings/voice/voice-pane-search'
 import { getWorkspaceCleanupSettingsSearchEntries } from '@/components/settings/workspace-cleanup/workspace-cleanup-settings-search'
+import { showDesktopOnlyFeature } from '@/web/prellow-capabilities'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import type { SettingsNavSection } from '@/components/settings/navigation/settings-navigation-types'
@@ -127,7 +128,11 @@ export function buildCapabilitySettingsSections(
             icon: MousePointerClick,
             searchEntries: getComputerUsePaneSearchEntries(),
             group: 'capabilities'
-          },
+          }
+        ]
+      : []),
+    ...(showDesktopOnlyFeature(isWebClient, 'voice')
+      ? [
           {
             id: 'voice',
             title: t('auto.hooks.useSettingsNavigationMetadata.6a50cdcd7c', 'Voice'),
@@ -148,9 +153,8 @@ export function buildSetupSettingsSections(
   { isLocalWindowsHost, isWebClient }: SettingsNavigationBuildOptions,
   t: Translate = translate
 ): SettingsNavSection[] {
-  const showDesktopOnlySettings = !isWebClient
   return [
-    ...(showDesktopOnlySettings
+    ...(showDesktopOnlyFeature(isWebClient, 'orca-account')
       ? [
           {
             id: 'orca-account',
@@ -200,7 +204,7 @@ export function buildSetupSettingsSections(
       searchEntries: getGeneralPaneSearchEntries({ includeProjectRuntime: isLocalWindowsHost }),
       group: 'setup'
     },
-    ...(showDesktopOnlySettings
+    ...(showDesktopOnlyFeature(isWebClient, 'workspace-cleanup')
       ? [
           {
             id: 'workspace-cleanup',
@@ -226,7 +230,7 @@ export function buildSetupSettingsSections(
       searchEntries: getIntegrationsPaneSearchEntries(),
       group: 'setup'
     },
-    ...(showDesktopOnlySettings
+    ...(showDesktopOnlyFeature(isWebClient, 'mobile')
       ? [
           {
             id: 'mobile',

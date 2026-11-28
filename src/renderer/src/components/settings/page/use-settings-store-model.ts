@@ -12,6 +12,7 @@ import { useSystemPrefersDark } from '@/hooks/theme/use-system-prefers-dark'
 import { isMacUserAgent, isWindowsUserAgent } from '@/app-shell/platform/user-agent-platform'
 import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
+import { showDesktopOnlyFeature, type PrellowWebFeature } from '@/web/prellow-capabilities'
 import {
   COMPUTER_USE_SKILL_NAME,
   LINEAR_AGENT_SKILL_NAMES,
@@ -121,6 +122,9 @@ export function useSettingsStoreModel() {
   const isMac = isMacUserAgent()
   const isWebClient = isWebClientLocation()
   const showDesktopOnlySettings = !isWebClient
+  // Prellow fork: the browser client shows the desktop-only panes listed in web/prellow-capabilities.ts.
+  const showDesktopFeature = (id: PrellowWebFeature): boolean => showDesktopOnlyFeature(isWebClient, id)
+  const showVoice = showDesktopFeature('voice')
   // Match navigation’s gate so the Linear entry and pane appear together.
   const linearConnected = useLinearProviderConnected()
   const activeSkillRuntime = useActiveProjectSkillRuntime()
@@ -140,7 +144,7 @@ export function useSettingsStoreModel() {
   })
   const skillFreshnessApplies = activeSkillRuntime.bundledSkillTarget !== null
   const { plan: skillPlan } = useSkillFreshness(activeSkillRuntime.bundledSkillTarget)
-  const [voiceModelStatesLoading, setVoiceModelStatesLoading] = useState(showDesktopOnlySettings)
+  const [voiceModelStatesLoading, setVoiceModelStatesLoading] = useState(showVoice)
   const [scrollbackMode, setScrollbackMode] = useState<'preset' | 'custom'>('preset')
   const [prevScrollbackRows, setPrevScrollbackRows] = useState(settings?.terminalScrollbackRows)
   // Keep import state above sections so remounts cannot close the modal.
@@ -249,6 +253,8 @@ export function useSettingsStoreModel() {
     isMac,
     isWebClient,
     showDesktopOnlySettings,
+    showDesktopFeature,
+    showVoice,
     linearConnected,
     orchestrationSkill,
     linearSkill,

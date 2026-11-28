@@ -10,6 +10,7 @@ import { getInputPaneSearchEntries } from '@/components/settings/input/input-sea
 import { getNotificationsPaneSearchEntries } from '@/components/settings/notifications/notifications-search'
 import { getShortcutsPaneSearchEntries } from '@/components/settings/shortcuts/shortcuts-search'
 import { getStatsPaneSearchEntries } from '@/components/stats/stats-search'
+import { showDesktopOnlyFeature } from '@/web/prellow-capabilities'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import type { SettingsNavSection } from '@/components/settings/navigation/settings-navigation-types'
@@ -78,7 +79,7 @@ export function buildInterfaceSettingsSections(
       searchEntries: getInputPaneSearchEntries(),
       group: 'interface'
     },
-    ...(showDesktopOnlySettings
+    ...(showDesktopOnlyFeature(isWebClient, 'notifications')
       ? [
           {
             id: 'notifications',
