@@ -29,3 +29,5 @@ until its id is in `PRELLOW_WEB_FEATURES`, which happens in the PR that makes it
 | `src/renderer/src/web/preload-api/app/web-notifications-api.ts` | Notifications use the browser's Notification API (asks permission, skips when the tab is focused) instead of always answering "not supported" |
 | `src/renderer/src/components/settings/navigation/settings-navigation-bots-sections.ts` | Bots page and per-bot pages follow the `bots` switch instead of "is this the browser" |
 | `src/renderer/src/components/settings/navigation/settings-navigation-workflow-sections.ts` | Shared links entry follows the `bots` switch |
+| `src/renderer/src/components/settings/accounts/orca/ServerOrcaAccountPane.tsx` | Can show the account of this app's own server (host id), not only a paired one |
+| `src/renderer/src/components/settings/artifacts/ArtifactsSettingsPane.tsx` | In the browser, "Sign in to Orca" opens Settings > Orca Account (the server signs in, the browser cannot) |

@@ -4,7 +4,10 @@ import { useBotHostOrcaAccount, useBotHostOrcaAccountSettled } from '@/lib/bot-h
 import { useHostBots } from '@/lib/bot-catalog'
 import { BotHostSignInControl } from '../../../bots/BotConnectorsHostNotice'
 import { useBotHostLabel } from '../../../bots/use-bot-host-label'
-import { toRuntimeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import {
+  toRuntimeExecutionHostId,
+  type ExecutionHostId
+} from '../../../../../../shared/execution-host/execution-host'
 import type { OrcaAccountServerStatus } from '../../../../../../shared/orca-account-server-sign-in'
 import { accountStatusCopy, OrcaAccountHeader } from './OrcaAccountSettingsPane'
 
@@ -16,12 +19,16 @@ const PROFILE_STATE = {
 } as const satisfies Record<OrcaAccountServerStatus['state'], string>
 
 export function ServerOrcaAccountPane({
-  environmentId
+  environmentId,
+  hostId: hostIdOverride
 }: {
-  environmentId: string
+  environmentId?: string
+  // Prellow: the browser client's own server (its local host) signs in through here, since the
+  // browser has no desktop sign-in of its own.
+  hostId?: ExecutionHostId
 }): React.JSX.Element {
   const t = useTranslate()
-  const hostId = toRuntimeExecutionHostId(environmentId)
+  const hostId = hostIdOverride ?? toRuntimeExecutionHostId(environmentId ?? '')
   const host =
     useBotHostLabel(hostId) ??
     t('components.settings.notifications.server.fallbackHost', 'this server')

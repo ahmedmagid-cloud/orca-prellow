@@ -18,6 +18,8 @@ import { getSettingsHostServerName, type SettingsRenderContext } from './setting
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { WorkspaceCleanupSettingsPane } from '../workspace-cleanup/WorkspaceCleanupSettingsPane'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 
 export function renderOrcaAccountSettingsSection(
   context: SettingsRenderContext,
@@ -25,6 +27,7 @@ export function renderOrcaAccountSettingsSection(
 ): React.JSX.Element | null {
   const { model, navigation, view } = context
   const serverName = getSettingsHostServerName(model, t)
+  const isWebClient = isWebClientLocation()
   return model.showDesktopFeature('orca-account') ? (
     <SettingsSection
       id="orca-account"
@@ -49,6 +52,9 @@ export function renderOrcaAccountSettingsSection(
         <SettingsGroup bodyClassName="py-4">
           {model.settingsHostScope.target.kind === 'environment' ? (
             <ServerOrcaAccountPane environmentId={model.settingsHostScope.target.environmentId} />
+          ) : isWebClient ? (
+            // Prellow: a browser has no desktop sign-in; the server it talks to signs in itself.
+            <ServerOrcaAccountPane hostId={LOCAL_EXECUTION_HOST_ID} />
           ) : (
             <OrcaAccountSettingsPane />
           )}
