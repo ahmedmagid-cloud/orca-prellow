@@ -23,7 +23,7 @@ export const PRELLOW_WEB_FEATURES: ReadonlySet<PrellowWebFeature> = new Set<Prel
   'orca-account',
   'mobile',
   'ssh',
-  'plugins',
+  // 'plugins' stays off: the headless server has no plugin host (it only runs inside the desktop app), so the page can only fail to load.
   'advanced',
   'bots'
 ])
