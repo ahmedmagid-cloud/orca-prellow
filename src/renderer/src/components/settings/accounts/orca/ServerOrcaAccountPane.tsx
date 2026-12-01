@@ -63,7 +63,7 @@ export function ServerOrcaAccountPane({
       connected={account?.state === 'signed-in'}
       line={line}
     >
-      {canSignIn && hasBots ? (
+      {canSignIn && (hasBots || hostIdOverride !== undefined) ? (
         <BotHostSignInControl
           hostId={hostId}
           host={host}
@@ -74,6 +74,7 @@ export function ServerOrcaAccountPane({
               : t('bots.host.signIn.again', 'Sign {{host}} in again', { host })
           }
           firstSignIn={account.state === 'signed-out'}
+          stayOnPage={hostIdOverride !== undefined}
         />
       ) : canSignIn ? (
         <p className="basis-full text-xs text-muted-foreground">

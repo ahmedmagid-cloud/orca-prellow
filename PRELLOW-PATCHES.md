@@ -31,3 +31,4 @@ until its id is in `PRELLOW_WEB_FEATURES`, which happens in the PR that makes it
 | `src/renderer/src/components/settings/navigation/settings-navigation-workflow-sections.ts` | Shared links entry follows the `bots` switch |
 | `src/renderer/src/components/settings/accounts/orca/ServerOrcaAccountPane.tsx` | Can show the account of this app's own server (host id), not only a paired one |
 | `src/renderer/src/components/settings/artifacts/ArtifactsSettingsPane.tsx` | In the browser, "Sign in to Orca" opens Settings > Orca Account (the server signs in, the browser cannot) |
+| `src/renderer/src/components/bots/BotConnectorsHostNotice.tsx` | Server sign-in button can stay on its page (the browser's own server has no bot tab to show it in) |

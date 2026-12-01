@@ -177,13 +177,16 @@ export function BotHostSignInControl({
   host,
   bot,
   label,
-  firstSignIn
+  firstSignIn,
+  stayOnPage
 }: {
   hostId: ExecutionHostId
   host: string
   bot: Bot | null
   label: string
   firstSignIn: boolean
+  // Prellow: the browser's own server shows its code and Cancel where the button is, not in a bot's tab.
+  stayOnPage?: boolean
 }): React.JSX.Element {
   const signIn = useBotHostSignIn(hostId)
   if (signIn.phase === 'waiting') {
@@ -198,7 +201,9 @@ export function BotHostSignInControl({
         className="self-start"
         disabled={signIn.phase === 'starting'}
         onClick={() => {
-          showSignInBesidePage(hostId, bot)
+          if (!stayOnPage) {
+            showSignInBesidePage(hostId, bot)
+          }
           void startBotHostSignIn(hostId, bot ?? undefined)
         }}
       >
