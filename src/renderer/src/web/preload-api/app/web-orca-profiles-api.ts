@@ -103,12 +103,16 @@ export function createWebOrcaProfilesApi(): Partial<PreloadApi> {
         status: "unconfigured",
         auth: await webOrcaProfileAuthStatus(),
       }),
-      signOutCurrent: async () => ({
-        status: "signed-out",
-        auth: await webOrcaProfileAuthStatus(),
-        activeProfileId: DEFAULT_LOCAL_ORCA_PROFILE_ID,
-        profiles: [createDefaultLocalOrcaProfile(0)],
-      }),
+      signOutCurrent: async () => {
+        // Prellow: signing out of the browser means signing the server out of its Orca account.
+        await callRuntimeRpc({ kind: "local" }, "orcaAccount.signOut");
+        return {
+          status: "signed-out" as const,
+          auth: await webOrcaProfileAuthStatus(),
+          activeProfileId: DEFAULT_LOCAL_ORCA_PROFILE_ID,
+          profiles: [createDefaultLocalOrcaProfile(0)],
+        };
+      },
       selectOrg: async () => ({
         status: "unconfigured",
         auth: await webOrcaProfileAuthStatus(),

@@ -36,3 +36,4 @@ until its id is in `PRELLOW_WEB_FEATURES`, which happens in the PR that makes it
 | `src/shared/skills/sharing/agent-skill-sharing-gate.ts` | Same grant for skill sharing |
 | `src/renderer/src/web/preload-api/app/web-orca-profiles-api.ts` | The browser shows the server's Orca account (read through the server's own account RPC) instead of always "not configured" |
 | `src/renderer/src/components/orca-profiles/OrcaSignInProgress.tsx` | In the browser every "Sign in to Orca" button opens Settings > Orca Account, where the server signs in |
+| `src/renderer/src/store/slices/orca-profiles/orca-profiles-auth-actions.ts` | In the browser, connecting an account opens Settings > Orca Account (the server signs in) |
