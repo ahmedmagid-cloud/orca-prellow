@@ -127,12 +127,26 @@ export function ArtifactsSettingsPane({
                 )}
               </p>
             </div>
-            <OrcaSignInButton size="sm" disabled={authStatus?.configured !== true}>
-              {authStatus?.state === 'reconnect-required'
-                ? t('auto.components.settings.artifacts.signInAgain', 'Sign in again')
-                : t('auto.components.settings.artifacts.signIn', 'Sign in to Orca')}
-            </OrcaSignInButton>
-            <OrcaSignInWaitNotice className="basis-full" />
+            {isWebClient ? (
+              // Prellow: the browser cannot sign in itself; the server does, from Settings > Orca Account.
+              <Button
+                size="sm"
+                onClick={() => {
+                  const { openSettingsTarget, openSettingsPage } = useAppStore.getState()
+                  openSettingsTarget({ pane: 'orca-account', repoId: null })
+                  openSettingsPage()
+                }}
+              >
+                {t('auto.components.settings.artifacts.signIn', 'Sign in to Orca')}
+              </Button>
+            ) : (
+              <OrcaSignInButton size="sm" disabled={authStatus?.configured !== true}>
+                {authStatus?.state === 'reconnect-required'
+                  ? t('auto.components.settings.artifacts.signInAgain', 'Sign in again')
+                  : t('auto.components.settings.artifacts.signIn', 'Sign in to Orca')}
+              </OrcaSignInButton>
+            )}
+            {isWebClient ? null : <OrcaSignInWaitNotice className="basis-full" />}
           </section>
         ) : null}
       </SettingsGroup>
