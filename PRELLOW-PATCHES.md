@@ -32,3 +32,8 @@ until its id is in `PRELLOW_WEB_FEATURES`, which happens in the PR that makes it
 | `src/renderer/src/components/settings/accounts/orca/ServerOrcaAccountPane.tsx` | Can show the account of this app's own server (host id), not only a paired one |
 | `src/renderer/src/components/settings/artifacts/ArtifactsSettingsPane.tsx` | In the browser, "Sign in to Orca" opens Settings > Orca Account (the server signs in, the browser cannot) |
 | `src/renderer/src/components/bots/BotConnectorsHostNotice.tsx` | Server sign-in button can stay on its page (the browser's own server has no bot tab to show it in) |
+| `src/shared/artifacts/artifact-sharing-gate.ts` | A server without a desktop app grants artifact publishing with `PRELLOW_ENABLE_SHARING=1` (the browser cannot switch it on) |
+| `src/shared/skills/sharing/agent-skill-sharing-gate.ts` | Same grant for skill sharing |
+| `src/renderer/src/web/preload-api/app/web-orca-profiles-api.ts` | The browser shows the server's Orca account (read through the server's own account RPC) instead of always "not configured" |
+| `src/renderer/src/components/orca-profiles/OrcaSignInProgress.tsx` | In the browser every "Sign in to Orca" button opens Settings > Orca Account, where the server signs in |
+| `src/renderer/src/store/slices/orca-profiles/orca-profiles-auth-actions.ts` | In the browser, connecting an account opens Settings > Orca Account (the server signs in) |

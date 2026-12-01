@@ -24,7 +24,9 @@ export class AgentSkillSharingDisabledError extends Error {
 export function isAgentSkillSharingEnabled(
   settings: Pick<GlobalSettings, 'agentSkillSharingEnabled'> | null | undefined
 ): boolean {
-  return settings?.agentSkillSharingEnabled === true
+  // Prellow: see artifact-sharing-gate.ts (PRELLOW_ENABLE_SHARING=1 on a server without a desktop app).
+  const serverGrant = typeof process !== 'undefined' && process.env?.PRELLOW_ENABLE_SHARING === '1'
+  return serverGrant || settings?.agentSkillSharingEnabled === true
 }
 
 export function assertAgentSkillSharingAllowed(isEnabled: () => boolean): void {

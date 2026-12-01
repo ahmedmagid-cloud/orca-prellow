@@ -1,25 +1,28 @@
-import type { StateCreator } from 'zustand'
-import { toast } from 'sonner'
-import { translate } from '@/i18n/i18n'
+import type { StateCreator } from "zustand";
+import { toast } from "sonner";
+import { translate } from "@/i18n/i18n";
+import { isWebClientLocation } from "@/app-shell/platform/web-client-location";
 import type {
   ConnectCurrentOrcaProfileResult,
   CreateCloudLinkedOrcaProfileResult,
   RefreshCurrentOrcaProfileAuthResult,
   SelectOrcaProfileOrgResult,
-  SignOutCurrentOrcaProfileResult
-} from '../../../../../shared/orca-profiles/orca-profiles'
-import type { AppState } from '../../types'
+  SignOutCurrentOrcaProfileResult,
+} from "../../../../../shared/orca-profiles/orca-profiles";
+import type { AppState } from "../../types";
 
 export type OrcaProfilesAuthActions = {
   createCloudLinkedOrcaProfile: (args: {
-    orgId?: string
-    name?: string
-  }) => Promise<CreateCloudLinkedOrcaProfileResult | null>
-  connectCurrentOrcaProfile: () => Promise<ConnectCurrentOrcaProfileResult | null>
-  refreshCurrentOrcaProfileAuth: () => Promise<RefreshCurrentOrcaProfileAuthResult | null>
-  signOutCurrentOrcaProfile: () => Promise<SignOutCurrentOrcaProfileResult | null>
-  selectOrcaProfileOrg: (orgId: string) => Promise<SelectOrcaProfileOrgResult | null>
-}
+    orgId?: string;
+    name?: string;
+  }) => Promise<CreateCloudLinkedOrcaProfileResult | null>;
+  connectCurrentOrcaProfile: () => Promise<ConnectCurrentOrcaProfileResult | null>;
+  refreshCurrentOrcaProfileAuth: () => Promise<RefreshCurrentOrcaProfileAuthResult | null>;
+  signOutCurrentOrcaProfile: () => Promise<SignOutCurrentOrcaProfileResult | null>;
+  selectOrcaProfileOrg: (
+    orgId: string,
+  ) => Promise<SelectOrcaProfileOrgResult | null>;
+};
 
 export const createOrcaProfilesAuthActions: StateCreator<
   AppState,
@@ -27,218 +30,267 @@ export const createOrcaProfilesAuthActions: StateCreator<
   [],
   OrcaProfilesAuthActions
 > = (set, get) => {
-  let nextConnectAttempt = 0
-  let appliedConnectAttempt = 0
+  let nextConnectAttempt = 0;
+  let appliedConnectAttempt = 0;
 
   return {
     createCloudLinkedOrcaProfile: async (args) => {
       try {
-        const result = await window.api.orcaProfiles.createCloudLinked(args)
+        const result = await window.api.orcaProfiles.createCloudLinked(args);
         set({
           orcaProfileAuthStatus: result.auth,
-          ...(result.status === 'created'
+          ...(result.status === "created"
             ? {
                 activeOrcaProfileId: result.activeProfileId,
-                orcaProfiles: result.profiles
+                orcaProfiles: result.profiles,
               }
-            : {})
-        })
-        if (result.status === 'created') {
+            : {}),
+        });
+        if (result.status === "created") {
           toast.success(
-            translate('auto.store.slices.orca.profiles.319d7cf39b', 'Cloud profile created')
-          )
-        } else if (result.status === 'reconnect-required') {
-          toast.error(
-            translate('auto.store.slices.orca.profiles.d6e764e7db', 'Reconnect this profile')
-          )
-        } else if (result.status === 'failed') {
+            translate(
+              "auto.store.slices.orca.profiles.319d7cf39b",
+              "Cloud profile created",
+            ),
+          );
+        } else if (result.status === "reconnect-required") {
           toast.error(
             translate(
-              'auto.store.slices.orca.profiles.f0c9e11a6d',
-              'Failed to create cloud profile'
+              "auto.store.slices.orca.profiles.d6e764e7db",
+              "Reconnect this profile",
             ),
-            { description: result.error }
-          )
+          );
+        } else if (result.status === "failed") {
+          toast.error(
+            translate(
+              "auto.store.slices.orca.profiles.f0c9e11a6d",
+              "Failed to create cloud profile",
+            ),
+            { description: result.error },
+          );
         }
-        return result
+        return result;
       } catch (err) {
-        console.error('Failed to create Orca cloud profile:', err)
+        console.error("Failed to create Orca cloud profile:", err);
         toast.error(
-          translate('auto.store.slices.orca.profiles.f0c9e11a6d', 'Failed to create cloud profile'),
+          translate(
+            "auto.store.slices.orca.profiles.f0c9e11a6d",
+            "Failed to create cloud profile",
+          ),
           {
-            description: err instanceof Error ? err.message : String(err)
-          }
-        )
-        return null
+            description: err instanceof Error ? err.message : String(err),
+          },
+        );
+        return null;
       }
     },
 
     connectCurrentOrcaProfile: async () => {
-      const attempt = ++nextConnectAttempt
+      if (isWebClientLocation()) {
+        // Prellow: a browser has no sign-in of its own; the server signs in, from Settings > Orca Account.
+        get().openSettingsTarget({ pane: "orca-account", repoId: null });
+        get().openSettingsPage();
+        return null;
+      }
+      const attempt = ++nextConnectAttempt;
       try {
         // Pending PKCE must not block retry; newer linked waits supersede older callbacks.
-        const result = await window.api.orcaProfiles.connectCurrent()
+        const result = await window.api.orcaProfiles.connectCurrent();
         if (attempt < appliedConnectAttempt) {
-          return result
+          return result;
         }
-        const alreadyConnected = get().orcaProfileAuthStatus?.state === 'connected'
+        const alreadyConnected =
+          get().orcaProfileAuthStatus?.state === "connected";
         set({
           orcaProfileAuthStatus: result.auth,
-          ...(result.status === 'connected'
+          ...(result.status === "connected"
             ? {
                 activeOrcaProfileId: result.activeProfileId,
-                orcaProfiles: result.profiles
+                orcaProfiles: result.profiles,
               }
-            : {})
-        })
-        if (result.status === 'connected') {
-          appliedConnectAttempt = attempt
+            : {}),
+        });
+        if (result.status === "connected") {
+          appliedConnectAttempt = attempt;
           if (!alreadyConnected) {
             toast.success(
-              translate('auto.store.slices.orca.profiles.9fcb07a796', 'Profile connected')
-            )
+              translate(
+                "auto.store.slices.orca.profiles.9fcb07a796",
+                "Profile connected",
+              ),
+            );
           }
-        } else if (result.status === 'unconfigured') {
+        } else if (result.status === "unconfigured") {
           toast.error(
             translate(
-              'auto.store.slices.orca.profiles.8b8fa73174',
-              'Orca Cloud sign-in is not configured'
+              "auto.store.slices.orca.profiles.8b8fa73174",
+              "Orca Cloud sign-in is not configured",
             ),
             {
-              description: result.auth.setupMessage
-            }
-          )
-        } else if (result.status === 'timed-out' && !alreadyConnected) {
+              description: result.auth.setupMessage,
+            },
+          );
+        } else if (result.status === "timed-out" && !alreadyConnected) {
           toast.error(
-            translate('auto.store.slices.orca.profiles.signInTimedOut', 'Sign-in timed out')
-          )
+            translate(
+              "auto.store.slices.orca.profiles.signInTimedOut",
+              "Sign-in timed out",
+            ),
+          );
         } else if (
-          result.status === 'failed' &&
+          result.status === "failed" &&
           !alreadyConnected &&
-          result.auth.state !== 'connected'
+          result.auth.state !== "connected"
         ) {
           toast.error(
-            translate('auto.store.slices.orca.profiles.33290e88ed', 'Failed to connect profile'),
-            { description: result.error }
-          )
+            translate(
+              "auto.store.slices.orca.profiles.33290e88ed",
+              "Failed to connect profile",
+            ),
+            { description: result.error },
+          );
         }
-        return result
+        return result;
       } catch (err) {
-        console.error('Failed to connect Orca profile:', err)
+        console.error("Failed to connect Orca profile:", err);
         if (
           attempt >= appliedConnectAttempt &&
-          get().orcaProfileAuthStatus?.state !== 'connected'
+          get().orcaProfileAuthStatus?.state !== "connected"
         ) {
           toast.error(
-            translate('auto.store.slices.orca.profiles.33290e88ed', 'Failed to connect profile'),
+            translate(
+              "auto.store.slices.orca.profiles.33290e88ed",
+              "Failed to connect profile",
+            ),
             {
-              description: err instanceof Error ? err.message : String(err)
-            }
-          )
+              description: err instanceof Error ? err.message : String(err),
+            },
+          );
         }
-        return null
+        return null;
       }
     },
 
     refreshCurrentOrcaProfileAuth: async () => {
       try {
-        const result = await window.api.orcaProfiles.refreshAuth()
+        const result = await window.api.orcaProfiles.refreshAuth();
         set({
           orcaProfileAuthStatus: result.auth,
-          ...(result.status === 'refreshed'
+          ...(result.status === "refreshed"
             ? {
                 activeOrcaProfileId: result.activeProfileId,
-                orcaProfiles: result.profiles
+                orcaProfiles: result.profiles,
               }
-            : {})
-        })
-        if (result.status === 'reconnect-required') {
-          toast.error(
-            translate('auto.store.slices.orca.profiles.d6e764e7db', 'Reconnect this profile')
-          )
-        } else if (result.status === 'failed') {
+            : {}),
+        });
+        if (result.status === "reconnect-required") {
           toast.error(
             translate(
-              'auto.store.slices.orca.profiles.2f6c78a039',
-              'Failed to refresh profile auth'
+              "auto.store.slices.orca.profiles.d6e764e7db",
+              "Reconnect this profile",
             ),
-            { description: result.error }
-          )
+          );
+        } else if (result.status === "failed") {
+          toast.error(
+            translate(
+              "auto.store.slices.orca.profiles.2f6c78a039",
+              "Failed to refresh profile auth",
+            ),
+            { description: result.error },
+          );
         }
-        return result
+        return result;
       } catch (err) {
-        console.error('Failed to refresh Orca profile auth:', err)
+        console.error("Failed to refresh Orca profile auth:", err);
         toast.error(
-          translate('auto.store.slices.orca.profiles.2f6c78a039', 'Failed to refresh profile auth'),
+          translate(
+            "auto.store.slices.orca.profiles.2f6c78a039",
+            "Failed to refresh profile auth",
+          ),
           {
-            description: err instanceof Error ? err.message : String(err)
-          }
-        )
-        return null
+            description: err instanceof Error ? err.message : String(err),
+          },
+        );
+        return null;
       }
     },
 
     signOutCurrentOrcaProfile: async () => {
-      nextConnectAttempt += 1
-      appliedConnectAttempt = nextConnectAttempt
+      nextConnectAttempt += 1;
+      appliedConnectAttempt = nextConnectAttempt;
       try {
-        const result = await window.api.orcaProfiles.signOutCurrent()
+        const result = await window.api.orcaProfiles.signOutCurrent();
         set({
           activeOrcaProfileId: result.activeProfileId,
           orcaProfiles: result.profiles,
-          orcaProfileAuthStatus: result.auth
-        })
-        if (result.auth.state !== 'connected') {
+          orcaProfileAuthStatus: result.auth,
+        });
+        if (result.auth.state !== "connected") {
           toast.success(
-            translate('auto.store.slices.orca.profiles.a37b5e6d37', 'Signed out of Orca')
-          )
+            translate(
+              "auto.store.slices.orca.profiles.a37b5e6d37",
+              "Signed out of Orca",
+            ),
+          );
         }
-        return result
+        return result;
       } catch (err) {
-        console.error('Failed to sign out of Orca profile:', err)
-        toast.error(translate('auto.store.slices.orca.profiles.83600521e7', 'Failed to sign out'), {
-          description: err instanceof Error ? err.message : String(err)
-        })
-        return null
+        console.error("Failed to sign out of Orca profile:", err);
+        toast.error(
+          translate(
+            "auto.store.slices.orca.profiles.83600521e7",
+            "Failed to sign out",
+          ),
+          {
+            description: err instanceof Error ? err.message : String(err),
+          },
+        );
+        return null;
       }
     },
 
     selectOrcaProfileOrg: async (orgId) => {
       try {
-        const result = await window.api.orcaProfiles.selectOrg({ orgId })
+        const result = await window.api.orcaProfiles.selectOrg({ orgId });
         set({
           orcaProfileAuthStatus: result.auth,
-          ...(result.status === 'selected'
+          ...(result.status === "selected"
             ? {
                 activeOrcaProfileId: result.activeProfileId,
-                orcaProfiles: result.profiles
+                orcaProfiles: result.profiles,
               }
-            : {})
-        })
-        if (result.status === 'reconnect-required') {
-          toast.error(
-            translate('auto.store.slices.orca.profiles.d6e764e7db', 'Reconnect this profile')
-          )
-        } else if (result.status === 'failed') {
+            : {}),
+        });
+        if (result.status === "reconnect-required") {
           toast.error(
             translate(
-              'auto.store.slices.orca.profiles.76deec8f58',
-              'Failed to switch organization'
+              "auto.store.slices.orca.profiles.d6e764e7db",
+              "Reconnect this profile",
             ),
-            { description: result.error }
-          )
+          );
+        } else if (result.status === "failed") {
+          toast.error(
+            translate(
+              "auto.store.slices.orca.profiles.76deec8f58",
+              "Failed to switch organization",
+            ),
+            { description: result.error },
+          );
         }
-        return result
+        return result;
       } catch (err) {
-        console.error('Failed to switch Orca profile org:', err)
+        console.error("Failed to switch Orca profile org:", err);
         toast.error(
-          translate('auto.store.slices.orca.profiles.76deec8f58', 'Failed to switch organization'),
+          translate(
+            "auto.store.slices.orca.profiles.76deec8f58",
+            "Failed to switch organization",
+          ),
           {
-            description: err instanceof Error ? err.message : String(err)
-          }
-        )
-        return null
+            description: err instanceof Error ? err.message : String(err),
+          },
+        );
+        return null;
       }
-    }
-  }
-}
+    },
+  };
+};
