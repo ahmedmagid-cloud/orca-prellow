@@ -27,7 +27,13 @@ export class ArtifactSharingDisabledError extends Error {
 export function isArtifactSharingEnabled(
   settings: Pick<GlobalSettings, 'artifactSharingEnabled'> | null | undefined
 ): boolean {
-  return settings?.artifactSharingEnabled === true
+  return prellowServerGrantsSharing() || settings?.artifactSharingEnabled === true
+}
+
+// Prellow: a server without a desktop app has nowhere to switch publishing on (the browser cannot change it), so its
+// launcher grants it with PRELLOW_ENABLE_SHARING=1. The browser bundle has no `process`, so it only reads the host's answer.
+function prellowServerGrantsSharing(): boolean {
+  return typeof process !== 'undefined' && process.env?.PRELLOW_ENABLE_SHARING === '1'
 }
 
 export function assertArtifactSharingAllowed(isEnabled: () => boolean): void {
